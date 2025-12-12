@@ -2,13 +2,15 @@ package com.debaterr.app.spring_boot_rabitmq_POC.config
 
 
 
-import org.springframework.amqp.core.Binding
-import org.springframework.amqp.core.BindingBuilder
-import org.springframework.amqp.core.Queue
-import org.springframework.amqp.core.TopicExchange
+import org.springframework.amqp.core.*
+import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory
+import org.springframework.amqp.rabbit.core.RabbitMessagingTemplate
+import org.springframework.amqp.rabbit.core.RabbitTemplate
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.amqp.rabbit.connection.ConnectionFactory;
+
 
 @Configuration
 class RabbitmqConfig {
@@ -20,6 +22,7 @@ class RabbitmqConfig {
 
     @Value($$"${rabbitmq.routingkey.name}")
     lateinit var routingKey: String;
+
 
     @Bean fun getQueue(): Queue = Queue(queueName);
 
@@ -33,6 +36,23 @@ class RabbitmqConfig {
                 .bind(getQueue())
                 .to(getTopicExchange())
                 .with(routingKey);
+    }
+
+    @Bean
+    fun rabbitMessagingTemplate(rabbitTemplate: RabbitTemplate): RabbitMessagingTemplate {
+        rabbitTemplate.messageConverter = ProtobufMessageConverter()
+        val rabbitMessagingTemplate = RabbitMessagingTemplate()
+        rabbitMessagingTemplate.rabbitTemplate = rabbitTemplate
+        return rabbitMessagingTemplate
+    }
+
+    @Bean
+    fun rabbitListenerContainerFactory(connectionFactory: ConnectionFactory): SimpleRabbitListenerContainerFactory {
+        val factory = SimpleRabbitListenerContainerFactory()
+        factory.setConnectionFactory(connectionFactory)
+        factory.setMessageConverter(ProtobufMessageConverter())
+        factory.setAcknowledgeMode(AcknowledgeMode.AUTO)
+        return factory
     }
 
     //ConnectionFactory

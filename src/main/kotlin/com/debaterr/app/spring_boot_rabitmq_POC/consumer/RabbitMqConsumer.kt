@@ -1,5 +1,6 @@
 package com.debaterr.app.spring_boot_rabitmq_POC.consumer
 
+import com.debaterr.app.spring_boot_rabitmq_POC.models.Course
 import com.debaterr.app.spring_boot_rabitmq_POC.publisher.RabbitMqProducer
 import org.slf4j.LoggerFactory
 import org.springframework.amqp.rabbit.annotation.RabbitListener
@@ -12,7 +13,7 @@ class RabbitMqConsumer {
     }
 
     @RabbitListener(queues = [$$"${rabbitmq.queue.name}"])
-    fun consume(message: String) {
+    fun consume(message: Course) {
         log.info("Message received {}", message)
     }
 }

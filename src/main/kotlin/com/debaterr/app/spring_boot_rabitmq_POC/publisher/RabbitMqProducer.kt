@@ -1,5 +1,6 @@
 package com.debaterr.app.spring_boot_rabitmq_POC.publisher
 
+import com.debaterr.app.spring_boot_rabitmq_POC.dto.Course
 import lombok.extern.java.Log
 import lombok.extern.slf4j.Slf4j
 import org.slf4j.LoggerFactory
@@ -24,5 +25,9 @@ class RabbitMqProducer(
     fun sendMessage(meesage: String) {
         log.info("Message send -> {}", meesage)
         rabbitTemplate.convertAndSend(exchangeName, routingKey, meesage);
+    }
+
+    fun sendCourse(message: com.debaterr.app.spring_boot_rabitmq_POC.models.Course) {
+        rabbitTemplate.convertAndSend(exchangeName, routingKey, message);
     }
 }
